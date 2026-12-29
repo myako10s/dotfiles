@@ -6,7 +6,6 @@ disable_backends = ["asdf"]
 firebase = "latest"
 gemini-cli = "latest"
 node = "24"
-"npm:aws-cdk" = "latest"
 "npm:forever" = "latest"
 pnpm = "latest"
 terraform = "latest"
