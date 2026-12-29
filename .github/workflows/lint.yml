@@ -7,6 +7,8 @@ on:
     paths:
       - 'install.sh'
       - 'scripts/*.bash'
+      - '.bin/mac-weekly'
+      - '.bin/spotlight-check'
 
 jobs:
   lint:
@@ -15,10 +17,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v6
 
       - name: Install ShellCheck
         run: sudo apt install -y shellcheck
 
       - name: Run ShellCheck
-        run: shellcheck ./install.sh ./scripts/*.bash
+        run: shellcheck ./install.sh ./scripts/*.bash ./.bin/mac-weekly ./.bin/spotlight-check
