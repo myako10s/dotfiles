@@ -8,9 +8,10 @@ package_manager = "pnpm"
 [tools]
 firebase = "latest"
 gemini-cli = "latest"
-node = { version = "24", postinstall = "corepack enable && corepack prepare pnpm@latest --activate" }
+node = "24"
 "npm:aws-cdk" = "latest"
 "npm:forever" = "latest"
+pnpm = "latest"
 terraform = "latest"
 
 # required by mise autocompletion
