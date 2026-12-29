@@ -54,8 +54,6 @@ brew "minikube"
 brew "mysql-client"
 # PDF rendering library (based on the xpdf-3.0 code base)
 brew "poppler"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.12"
 # Generic machine emulator and virtualizer
 brew "qemu"
 # Rsync for cloud storage
@@ -170,5 +168,4 @@ vscode "ms-vscode.remote-server"
 vscode "openai.chatgpt"
 vscode "openai.codex-audio"
 vscode "redhat.vscode-yaml"
-go "github.com/prasmussen/gdrive"
 go "github.com/pcasteran/terraform-graph-beautifier"
