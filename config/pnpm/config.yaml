@@ -1,0 +1,8 @@
+trustPolicy: no-downgrade
+minimumReleaseAge: 1440
+globalPackagesConfig:
+  permissions:
+    '@github/keytar':
+      build: true
+    node-pty:
+      build: true
