@@ -1,0 +1,18 @@
+# Folders to keep out of the Spotlight index.
+# Add each one in System Settings > Spotlight > Search Privacy, then run
+# spotlight-check to confirm that nothing under them is still indexed.
+#
+# Folders whose names start with a dot (~/.claude, ~/.codex, ~/.gemini,
+# ~/.cache, ~/.local, ~/.colima) are never indexed, so they are not listed.
+# Unticking a folder under "Search results" only hides it; it stays indexed.
+
+# repositories cloned with ghq (node_modules, build output)
+~/repos
+# Claude desktop app
+~/Library/Application Support/Claude
+# VS Code, including the Claude Code and Codex extensions
+~/Library/Application Support/Code
+# Xcode DerivedData and simulators
+~/Library/Developer
+# UTM virtual machines
+~/Library/Containers/com.utmapp.UTM

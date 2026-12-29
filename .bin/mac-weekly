@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # Weekly maintenance check for macOS.
-# Reports pending updates, free disk space and battery health, then notifies.
+# Reports pending updates, free disk space, battery health and folders that
+# are still in the Spotlight index although listed as excluded, then notifies.
 # It only refreshes Homebrew metadata and never upgrades or deletes anything.
 set -u
 
@@ -49,6 +50,11 @@ else
     brew_errors="brew not found"
 fi
 
+spotlight_report=""
+if has spotlight-check; then
+    spotlight_report="$(spotlight-check 2>&1)"
+fi
+
 {
     echo "== $(date '+%F %T')"
     section "brew outdated (status: ${brew_state})"
@@ -76,6 +82,10 @@ fi
     df -h / | tail -n 1
     section "battery"
     system_profiler SPPowerDataType 2>/dev/null | grep -E 'Cycle Count|Condition'
+    if has spotlight-check; then
+        section "spotlight (indexed items in excluded folders)"
+        printf '%s\n' "${spotlight_report:-none}"
+    fi
 } >&3 2>&1
 exec 3>&-
 
@@ -88,6 +98,9 @@ case "$brew_state" in
     stale)  message="brew: ${count} outdated (may be stale). See ${log}" ;;
     *)      message="brew: ${count} outdated. See ${log}" ;;
 esac
+if [ -n "$spotlight_report" ]; then
+    message="${message} Spotlight: $(printf '%s\n' "$spotlight_report" | grep -c .) folder(s) still indexed."
+fi
 notify "$message"
 
 exit 0
