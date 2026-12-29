@@ -59,8 +59,6 @@ profiles = ["lazy"]
 inline = """
 if command -v mise &>/dev/null; then
     eval "$(mise activate zsh)"
-    export MISE_NODE_DEFAULT_PACKAGES_FILE="$XDG_CONFIG_HOME/mise/default-npm-packages"
-    export MISE_PYTHON_DEFAULT_PACKAGES_FILE="$XDG_CONFIG_HOME/mise/default-python-packages"
 fi
 """
 profiles = ["lazy"]

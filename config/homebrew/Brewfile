@@ -78,6 +78,8 @@ brew "yazi"
 brew "zoxide"
 # Android SDK component
 cask "android-platform-tools"
+# Terminal interface for Antigravity agents
+cask "antigravity-cli"
 # Microsoft Azure CLI 2.0
 cask "azure-cli"
 # Remotely access another computer through the Google Chrome browser
@@ -170,4 +172,3 @@ vscode "openai.codex-audio"
 vscode "redhat.vscode-yaml"
 go "github.com/prasmussen/gdrive"
 go "github.com/pcasteran/terraform-graph-beautifier"
-npm "corepack"
