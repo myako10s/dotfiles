@@ -22,8 +22,9 @@ notify() {
         "$1" >/dev/null 2>&1
 }
 
-# stop before collecting anything if the report cannot be written
-if ! mkdir -p "$log_dir" 2>/dev/null || ! { : >>"$log"; } 2>/dev/null; then
+# open the report once and keep it open, so the notification never points to
+# a report that could not be written
+if ! mkdir -p "$log_dir" 2>/dev/null || ! { exec 3>>"$log"; } 2>/dev/null; then
     notify "Failed: cannot write the report to ${log_dir}"
     echo "mac-weekly: cannot write the report to $log" >&2
     exit 1
@@ -74,7 +75,8 @@ fi
     df -h / | tail -n 1
     section "battery"
     system_profiler SPPowerDataType 2>/dev/null | grep -E 'Cycle Count|Condition'
-} >>"$log" 2>&1
+} >&3 2>&1
+exec 3>&-
 
 # keep three months of logs
 find "$log_dir" -name '*.log' -mtime +90 -delete
