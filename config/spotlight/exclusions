@@ -12,6 +12,16 @@
 ~/Library/Application Support/Claude
 # VS Code, including the Claude Code and Codex extensions
 ~/Library/Application Support/Code
+# app data that is written often and never searched
+# (keep the rest of Application Support: Contacts lives there)
+~/Library/Application Support/Kiro
+~/Library/Application Support/Codex
+~/Library/Application Support/Antigravity
+~/Library/Application Support/com.openai.chat
+~/Library/Application Support/Google
+~/Library/Application Support/BraveSoftware
+~/Library/Application Support/Microsoft Edge
+~/Library/Application Support/discord
 # Xcode DerivedData and simulators
 ~/Library/Developer
 # UTM virtual machines
