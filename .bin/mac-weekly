@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# shellcheck shell=bash
+# Weekly maintenance check for macOS.
+# Reports pending updates, free disk space and battery health, then notifies.
+# It only refreshes Homebrew metadata and never upgrades or deletes anything.
+set -u
+
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/mac-maint"
+log="$log_dir/$(date +%F).log"
+mkdir -p "$log_dir"
+
+has() { command -v "$1" >/dev/null 2>&1; }
+
+section() { printf '\n-- %s\n' "$1"; }
+
+brew_outdated=""
+if has brew; then
+    brew update --quiet >/dev/null 2>&1
+    brew_outdated="$(brew outdated --quiet 2>/dev/null)"
+fi
+
+{
+    echo "== $(date '+%F %T')"
+    section "brew outdated"
+    printf '%s\n' "${brew_outdated:-none}"
+    if has mise; then
+        section "mise outdated"
+        mise outdated 2>&1
+    fi
+    if has mas; then
+        section "mas outdated"
+        mas outdated 2>&1
+    fi
+    section "macOS updates"
+    softwareupdate --list 2>&1
+    section "disk"
+    df -h / | tail -n 1
+    section "battery"
+    system_profiler SPPowerDataType 2>/dev/null | grep -E 'Cycle Count|Condition'
+} >"$log" 2>&1
+
+# keep three months of logs
+find "$log_dir" -name '*.log' -mtime +90 -delete
+
+count="$(printf '%s' "$brew_outdated" | grep -c .)"
+osascript \
+    -e 'on run argv' \
+    -e 'display notification (item 1 of argv) with title "Mac weekly check"' \
+    -e 'end run' \
+    "brew: ${count} outdated. See ${log}" >/dev/null 2>&1
+
+exit 0
