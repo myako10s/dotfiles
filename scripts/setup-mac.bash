@@ -73,7 +73,6 @@ fi
 
 killall Dock
 killall Finder
-killall SystemUIServer
 
 # Enable Touch ID for sudo
 FILE="/etc/pam.d/sudo_local"
