@@ -9,22 +9,57 @@ export PATH="/opt/homebrew/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/us
 
 log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/mac-maint"
 log="$log_dir/$(date +%F).log"
-mkdir -p "$log_dir"
 
 has() { command -v "$1" >/dev/null 2>&1; }
 
 section() { printf '\n-- %s\n' "$1"; }
 
+notify() {
+    osascript \
+        -e 'on run argv' \
+        -e 'display notification (item 1 of argv) with title "Mac weekly check"' \
+        -e 'end run' \
+        "$1" >/dev/null 2>&1
+}
+
+# stop before collecting anything if the report cannot be written
+if ! mkdir -p "$log_dir" 2>/dev/null || ! { : >>"$log"; } 2>/dev/null; then
+    notify "Failed: cannot write the report to ${log_dir}"
+    echo "mac-weekly: cannot write the report to $log" >&2
+    exit 1
+fi
+
+# Homebrew: "ok", "stale" (metadata refresh failed) or "failed"
+brew_state="failed"
 brew_outdated=""
+brew_errors=""
 if has brew; then
-    brew update --quiet >/dev/null 2>&1
-    brew_outdated="$(brew outdated --quiet 2>/dev/null)"
+    brew_state="ok"
+    if ! brew_errors="$(brew update --quiet 2>&1 >/dev/null)"; then
+        brew_state="stale"
+    fi
+    err_file="$(mktemp)"
+    if ! brew_outdated="$(brew outdated --quiet 2>"$err_file")"; then
+        brew_state="failed"
+    fi
+    brew_errors="${brew_errors:+$brew_errors$'\n'}$(cat "$err_file")"
+    rm -f "$err_file"
+else
+    brew_errors="brew not found"
 fi
 
 {
     echo "== $(date '+%F %T')"
-    section "brew outdated"
-    printf '%s\n' "${brew_outdated:-none}"
+    section "brew outdated (status: ${brew_state})"
+    if [ "$brew_state" = "failed" ]; then
+        echo "unavailable"
+    else
+        printf '%s\n' "${brew_outdated:-none}"
+    fi
+    if [ -n "$brew_errors" ]; then
+        section "brew diagnostics"
+        printf '%s\n' "$brew_errors"
+    fi
     if has mise; then
         section "mise outdated"
         mise outdated 2>&1
@@ -39,16 +74,17 @@ fi
     df -h / | tail -n 1
     section "battery"
     system_profiler SPPowerDataType 2>/dev/null | grep -E 'Cycle Count|Condition'
-} >"$log" 2>&1
+} >>"$log" 2>&1
 
 # keep three months of logs
 find "$log_dir" -name '*.log' -mtime +90 -delete
 
 count="$(printf '%s' "$brew_outdated" | grep -c .)"
-osascript \
-    -e 'on run argv' \
-    -e 'display notification (item 1 of argv) with title "Mac weekly check"' \
-    -e 'end run' \
-    "brew: ${count} outdated. See ${log}" >/dev/null 2>&1
+case "$brew_state" in
+    failed) message="brew check failed. See ${log}" ;;
+    stale)  message="brew: ${count} outdated (may be stale). See ${log}" ;;
+    *)      message="brew: ${count} outdated. See ${log}" ;;
+esac
+notify "$message"
 
 exit 0
