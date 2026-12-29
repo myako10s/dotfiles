@@ -16,7 +16,8 @@ defaults write com.apple.finder FXDefaultSearchScope -string "SCcf"
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true
 
 # Keyboard
-defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+# keyboard navigation; macOS 14 and later use 2 for on (3 was the older value)
+defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 defaults write NSGlobalDomain com.apple.keyboard.fnState -bool true
 
 # Trackpad
@@ -24,7 +25,7 @@ defaults write NSGlobalDomain com.apple.trackpad.scaling -float 2.0
 
 # Text input
 defaults write -g NSAutomaticSpellingCorrectionEnabled -bool false
-defaults write WebAutomaticSpellingCorrectionEnabled -bool false
+defaults write -g WebAutomaticSpellingCorrectionEnabled -bool false
 defaults write -g NSAutomaticCapitalizationEnabled -bool false
 defaults write -g NSAutomaticPeriodSubstitutionEnabled -bool false
 defaults write -g NSAutomaticQuoteSubstitutionEnabled -bool false
@@ -39,11 +40,14 @@ defaults write com.apple.dock magnification -bool false
 defaults write com.apple.dock wvous-br-corner -int 1
 defaults write com.apple.dock wvous-br-modifier -int 0
 
-PLIST="$HOME/Library/Preferences/com.apple.symbolichotkeys.plist"
-/usr/libexec/PlistBuddy -c "Set :AppleSymbolicHotKeys:32:enabled 0" "$PLIST"
-/usr/libexec/PlistBuddy -c "Set :AppleSymbolicHotKeys:33:enabled 0" "$PLIST"
-/usr/libexec/PlistBuddy -c "Set :AppleSymbolicHotKeys:79:enabled 0" "$PLIST"
-/usr/libexec/PlistBuddy -c "Set :AppleSymbolicHotKeys:81:enabled 0" "$PLIST"
+# Turn off the Mission Control, application windows and move left/right a space
+# shortcuts. -dict-add also works on a new Mac, where these entries don't exist yet.
+for key in 32 33 79 81; do
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
+        -dict-add "$key" '<dict><key>enabled</key><false/></dict>'
+done
+ACTIVATE_SETTINGS=/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings
+[ -x "$ACTIVATE_SETTINGS" ] && "$ACTIVATE_SETTINGS" -u
 
 # Disable .DS_Store on network disks
 defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
@@ -59,6 +63,8 @@ AGENT_SRC="$DOTFILES/config/launchd/mac-weekly.plist"
 AGENT_DST="$HOME/Library/LaunchAgents/$AGENT_LABEL.plist"
 mkdir -p "$HOME/.local/bin" "$HOME/Library/LaunchAgents"
 ln -snfv "$DOTFILES/.bin/mac-weekly" "$HOME/.local/bin/mac-weekly"
+# Spotlight exclusions are added by hand; mac-weekly reports the ones missing
+ln -snfv "$DOTFILES/.bin/spotlight-check" "$HOME/.local/bin/spotlight-check"
 if ! cmp -s "$AGENT_SRC" "$AGENT_DST" || ! launchctl print "gui/$(id -u)/$AGENT_LABEL" >/dev/null 2>&1; then
     cp "$AGENT_SRC" "$AGENT_DST"
     launchctl bootout "gui/$(id -u)/$AGENT_LABEL" 2>/dev/null || true
@@ -83,8 +89,8 @@ else
     echo "$FILE already exists. Skipping."
 fi
 
-# Install Rosetta 2
-if ! /usr/bin/pgrep oahd >/dev/null 2>&1; then
+# Install Rosetta 2 (macOS 27 is the last release that runs Intel apps with it)
+if [ "$(uname -m)" = "arm64" ] && [ ! -e /Library/Apple/usr/share/rosetta/rosetta ]; then
   echo "Installing Rosetta 2..."
   sudo softwareupdate --install-rosetta --agree-to-license
 fi
