@@ -7,7 +7,6 @@ self_update.auto = true
 
 [tools]
 firebase = "latest"
-gemini-cli = "latest"
 node = "26"
 "npm:forever" = "latest"
 pnpm = "latest"
