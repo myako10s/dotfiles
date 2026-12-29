@@ -2,9 +2,6 @@
 # experimental = true
 disable_backends = ["asdf"]
 
-[settings.npm]
-package_manager = "pnpm"
-
 [tools]
 firebase = "latest"
 gemini-cli = "latest"
