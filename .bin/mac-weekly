@@ -57,7 +57,8 @@ fi
     else
         printf '%s\n' "${brew_outdated:-none}"
     fi
-    if [ -n "$brew_errors" ]; then
+    # brew writes progress to stderr, so show it only when a step failed
+    if [ "$brew_state" != "ok" ] && [ -n "$brew_errors" ]; then
         section "brew diagnostics"
         printf '%s\n' "$brew_errors"
     fi
