@@ -159,7 +159,8 @@ dotfiles::update() {
         echo "Saved package list to $DOTFILES/config/apt/packages.txt"
     elif has brew; then
         # macOS
-        brew bundle dump --force --global
+        # npm packages are managed by mise, so keep them out of the Brewfile
+        brew bundle dump --force --global --no-npm
         echo "Saved Brewfile to $DOTFILES/config/homebrew/Brewfile"
     else
         echo "No supported package manager found"
