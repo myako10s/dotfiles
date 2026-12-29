@@ -53,6 +53,18 @@ defaults write com.apple.screencapture location ~/Downloads
 defaults write com.apple.screencapture disable-shadow -bool true
 defaults write com.apple.screencapture show-thumbnail -bool true
 
+# Weekly maintenance check (notify only)
+AGENT_LABEL="local.mac-weekly"
+AGENT_SRC="$DOTFILES/config/launchd/mac-weekly.plist"
+AGENT_DST="$HOME/Library/LaunchAgents/$AGENT_LABEL.plist"
+mkdir -p "$HOME/.local/bin" "$HOME/Library/LaunchAgents"
+ln -snfv "$DOTFILES/.bin/mac-weekly" "$HOME/.local/bin/mac-weekly"
+if ! cmp -s "$AGENT_SRC" "$AGENT_DST" || ! launchctl print "gui/$(id -u)/$AGENT_LABEL" >/dev/null 2>&1; then
+    cp "$AGENT_SRC" "$AGENT_DST"
+    launchctl bootout "gui/$(id -u)/$AGENT_LABEL" 2>/dev/null || true
+    launchctl bootstrap "gui/$(id -u)" "$AGENT_DST" || echo "Failed to load $AGENT_LABEL."
+fi
+
 killall Dock
 killall Finder
 killall SystemUIServer
