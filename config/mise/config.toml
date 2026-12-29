@@ -1,8 +1,8 @@
 [settings]
 # experimental = true
 disable_backends = ["asdf"]
-# skip releases newer than 7 days, for tools and for mise itself
-minimum_release_age = "7d"
+# skip releases newer than 3 days, for tools and for mise itself
+minimum_release_age = "3d"
 self_update.auto = true
 
 [tools]
